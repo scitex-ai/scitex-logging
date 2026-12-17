@@ -168,6 +168,71 @@ def create_stdout_handler(level=logging.INFO):
     return handler
 
 
+def _foreign_owner(path: Path):
+    """``(uid, gid)`` of ``path``'s nearest existing ancestor when this process
+    is root and that ancestor belongs to someone else; otherwise ``None``.
+
+    A log directory shared with an unprivileged service (e.g. a web app that
+    runs as uid 1000 over a volume it owns) must never gain files or
+    directories that only root can write: the service would fail to open its
+    own log. Root is the only process that can create such entries, so only
+    root needs to hand them over.
+    """
+    if not hasattr(os, "geteuid") or os.geteuid() != 0:
+        return None
+    probe = path
+    while not probe.exists():
+        if probe.parent == probe:
+            return None
+        probe = probe.parent
+    st = probe.stat()
+    if st.st_uid == 0:
+        return None
+    return st.st_uid, st.st_gid
+
+
+def _make_dirs_owned(log_dir: Path) -> None:
+    """``mkdir -p log_dir``; as root, give each new directory to the owner of
+    the nearest existing ancestor (see :func:`_foreign_owner`)."""
+    owner = _foreign_owner(log_dir)
+    missing = []
+    probe = log_dir
+    while not probe.exists():
+        missing.append(probe)
+        probe = probe.parent
+    log_dir.mkdir(parents=True, exist_ok=True)
+    if owner is not None:
+        for d in reversed(missing):
+            os.lchown(d, *owner)
+
+
+def _create_file_owned(path: Path) -> None:
+    """As root under a foreign-owned directory, create ``path`` (if absent)
+    owned by that directory's owner. Exclusive create + ``fchown`` on the
+    descriptor: no race with another creator, no following a planted link."""
+    owner = _foreign_owner(path.parent)
+    if owner is None:
+        return
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(path, flags, 0o644)
+    except FileExistsError:
+        return
+    try:
+        os.fchown(fd, *owner)
+    finally:
+        os.close(fd)
+
+
+class OwnerPreservingRotatingFileHandler(logging.handlers.RotatingFileHandler):
+    """``RotatingFileHandler`` that, when run as root, creates its file (also
+    the fresh one after each rollover) owned by the log directory's owner."""
+
+    def _open(self):
+        _create_file_owned(Path(self.baseFilename))
+        return super()._open()
+
+
 def create_file_handler(
     log_file_path, level=logging.INFO, max_bytes=10 * 1024 * 1024, backup_count=5
 ):
@@ -178,13 +243,17 @@ def create_file_handler(
         level: Log level for the handler
         max_bytes: Maximum size of log file before rotation (default: 10MB)
         backup_count: Number of backup files to keep (default: 5)
+
+    When the process is root and the log directory belongs to another user,
+    new directories and log files are created owned by that user, so a
+    one-off root command can never lock the directory's owner out of the log.
     """
     # Ensure the log directory exists
     log_dir = Path(log_file_path).parent
-    log_dir.mkdir(parents=True, exist_ok=True)
+    _make_dirs_owned(log_dir)
 
     # Use RotatingFileHandler to prevent log files from growing too large
-    handler = logging.handlers.RotatingFileHandler(
+    handler = OwnerPreservingRotatingFileHandler(
         log_file_path, maxBytes=max_bytes, backupCount=backup_count, encoding="utf-8"
     )
     handler.setLevel(level)
@@ -212,7 +281,7 @@ def _migrate_legacy_logs() -> None:
         _MIGRATION_WARNED = True
         return
 
-    new_dir.mkdir(parents=True, exist_ok=True)
+    _make_dirs_owned(new_dir)
     moved = 0
     for p in sorted(old_dir.glob("scitex-*.log*")):
         dest = new_dir / p.name
@@ -252,7 +321,7 @@ def get_default_log_path():
     """
     _migrate_legacy_logs()
     runtime_dir = _get_pkg_runtime_dir()
-    runtime_dir.mkdir(parents=True, exist_ok=True)
+    _make_dirs_owned(runtime_dir)
 
     timestamp = datetime.now().strftime("%Y-%m-%d")
     log_file = runtime_dir / f"scitex-{timestamp}.log"
