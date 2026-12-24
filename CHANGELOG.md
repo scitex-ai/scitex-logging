@@ -11,6 +11,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 - Configure subprocess coverage declaratively via coverage `patch = ["subprocess"]`; test collection no longer writes `.pth` files into site-packages or overwrites caller-owned coverage environment variables.
 
+### Changed
+
+- CI: the checks (tests, import, audit, docs) run on GitHub's own machines when the organization
+  variable `CI_CHECKS_RUNS_ON` says so. Releases stay on our runners.
+
 ## [0.3.0] - 2026-11-19
 
 ### Added
