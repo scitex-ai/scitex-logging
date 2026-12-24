@@ -27,23 +27,36 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Where the checks run: the organization variable CI_CHECKS_RUNS_ON, set only for public
+# repositories, names GitHub's own machines. Without it they follow CI_RUNS_ON, our pool.
+# Releases keep CI_RUNS_ON.
 jobs:
   pytest-matrix:
     # New required-status-check context: "pytest-matrix / pytest-matrix-on-ubuntu-py<X.YY>"
     uses: scitex-ai/.github/.github/workflows/pytest-matrix.yml@main
-    secrets: inherit
+    with:
+      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   import-smoke:
     # New required-status-check context: "import-smoke / import-smoke-on-ubuntu-py3-12"
     uses: scitex-ai/.github/.github/workflows/import-smoke.yml@main
-    secrets: inherit
+    with:
+      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
 
   quality-audit:
     # New required-status-check context: "quality-audit / audit"
     uses: scitex-ai/.github/.github/workflows/quality-audit.yml@main
-    secrets: inherit
+    with:
+      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
 
   rtd-sphinx-build:
     # New required-status-check context: "rtd-sphinx-build / docs-sphinx"
+    # The called workflow asks for these; GitHub checks them at the start, even for jobs that are skipped.
+    permissions:
+      contents: write
+      pull-requests: write
     uses: scitex-ai/.github/.github/workflows/rtd-sphinx-build.yml@main
-    secrets: inherit
+    with:
+      runs_on: ${{ vars.CI_CHECKS_RUNS_ON || vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
