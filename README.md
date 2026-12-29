@@ -37,6 +37,30 @@
 pip install scitex-logging
 ```
 
+## Quick Start
+
+Send a warning about an invented missing reading to the terminal.
+
+```bash
+pip install scitex-logging
+```
+
+Copy this into `example.py` and run `python example.py`.
+
+```python
+from scitex_logging import getLogger
+
+getLogger("example").warning("Missing reading in the example.")
+```
+
+The terminal shows:
+
+```text
+WARN: Missing reading in the example.
+```
+
+Tested with 0.3.0.
+
 ## 1 Interfaces
 
 <details open>
