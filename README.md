@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://scitex.ai">
-    <img src="docs/scitex-logo-blue-cropped.png" alt="SciTeX" width="400">
+    <img src="docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="80">
   </a>
 </p>
 
@@ -36,6 +36,30 @@
 ```bash
 pip install scitex-logging
 ```
+
+## Quick Start
+
+Send a warning about an invented missing reading to the terminal.
+
+```bash
+pip install scitex-logging
+```
+
+Copy this into `example.py` and run `python example.py`.
+
+```python
+from scitex_logging import getLogger
+
+getLogger("example").warning("Missing reading in the example.")
+```
+
+The terminal shows:
+
+```text
+WARN: Missing reading in the example.
+```
+
+Tested with 0.3.0.
 
 ## 1 Interfaces
 
@@ -121,7 +145,7 @@ log.fail("validation failed")     # red, distinct from ERROR
 the umbrella with `pip install scitex[logging]` to use as
 `scitex.logging` (Python).
 
->Four Freedoms for Research
+>Four Freedoms for Scientific Research
 >
 >0. The freedom to **run** your research anywhere — your machine, your terms.
 >1. The freedom to **study** how every step works — from raw data to final manuscript.

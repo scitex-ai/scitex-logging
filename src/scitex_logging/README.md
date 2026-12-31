@@ -1,7 +1,6 @@
 <!-- ---
 !-- Timestamp: 2025-10-08 15:01:08
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/scitex_repo/src/scitex/logging/README.md
 !-- --- -->
 
 # SciTeX Logging

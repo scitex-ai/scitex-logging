@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # Timestamp: 2026-03-19
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/logging/llm/_replay.py
 
 """Export agent actions as runnable shell scripts for reproducibility."""
 

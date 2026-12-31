@@ -7,14 +7,16 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2027-01-01
+
 ### Fixed
 
-- Configure subprocess coverage declaratively via coverage `patch = ["subprocess"]`; test collection no longer writes `.pth` files into site-packages or overwrites caller-owned coverage environment variables.
+- Running the test suite leaves site-packages and caller-set coverage variables alone.
+- The bundled HTML documentation excludes font files, build caches and local paths.
 
-### Changed
+### Deferred
 
-- CI: the checks (tests, import, audit, docs) run on GitHub's own machines when the organization
-  variable `CI_CHECKS_RUNS_ON` says so. Releases stay on our runners.
+- Automatic transfer of ownership for logs created by root remains under review.
 
 ## [0.3.0] - 2026-11-19
 
