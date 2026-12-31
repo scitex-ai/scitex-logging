@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # Timestamp: 2026-03-19
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/logging/llm/_actions.py
 
 """Extract agent actions (tool calls + results) from Claude Code sessions.
 

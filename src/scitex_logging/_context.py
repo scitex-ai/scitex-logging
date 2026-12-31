@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # Timestamp: "2025-10-11 22:30:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/logging/_context.py
 # ----------------------------------------
 from __future__ import annotations
 

@@ -289,9 +289,7 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/logging/_context.py
 # --------------------------------------------------------------------------------
 # (source code preserved separately — see git history)
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/logging/_context.py
 # --------------------------------------------------------------------------------

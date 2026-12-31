@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-17 15:03:33 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/logging/_logger.py
 # ----------------------------------------
 from __future__ import annotations
 

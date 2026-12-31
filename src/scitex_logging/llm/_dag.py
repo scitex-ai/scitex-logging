@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # Timestamp: 2026-03-19
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/logging/llm/_dag.py
 
 """Build DAG from Claude Code session tool calls."""
 

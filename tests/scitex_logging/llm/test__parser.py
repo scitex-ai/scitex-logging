@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # Timestamp: 2026-03-19
-# File: /home/ywatanabe/proj/scitex-python/tests/scitex/logging/llm/test__parser.py
 
 """Tests for scitex.logging.llm parser."""
 

@@ -7,6 +7,17 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2027-01-01
+
+### Fixed
+
+- Running the test suite leaves site-packages and caller-set coverage variables alone.
+- The bundled HTML documentation excludes font files, build caches and local paths.
+
+### Deferred
+
+- Automatic transfer of ownership for logs created by root remains under review.
+
 ## [0.3.0] - 2026-11-19
 
 ### Added

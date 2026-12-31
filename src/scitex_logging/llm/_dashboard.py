@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # Timestamp: 2026-03-19
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/logging/llm/_dashboard.py
 
 """Multi-session dashboard with project grouping and session switching."""
 
@@ -16,7 +15,7 @@ def _decode_project_path(encoded: str) -> str:
     """Decode Claude Code's encoded project directory name back to a path.
 
     Claude Code encodes paths by replacing '/' with '-'.
-    e.g. '-home-ywatanabe-proj-scitex-python' -> '/home/ywatanabe/proj/scitex-python'
+    for example, a session label encodes its project directory
 
     We greedily resolve from left to right, preferring existing directories.
     """

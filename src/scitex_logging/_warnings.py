@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-12-21"
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/logging/_warnings.py
 
 """Warning system for SciTeX, mimicking Python's warnings module.
 
