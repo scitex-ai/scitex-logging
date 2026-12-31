@@ -1,9 +1,17 @@
 """Sphinx configuration for scitex-logging documentation."""
 
-import os
+import re
+import shutil
 import sys
+from pathlib import Path
 
-sys.path.insert(0, os.path.abspath("../../src"))
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
+
+root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(root / "src"))
 
 # -- Project information -----------------------------------------------------
 
@@ -11,12 +19,8 @@ project = "SciTeX Logging"
 copyright = "2024-2026, Yusuke Watanabe"
 author = "Yusuke Watanabe"
 
-try:
-    from importlib.metadata import version as _get_version
-
-    release = _get_version("scitex-logging")
-except Exception:
-    release = "0.1.0"
+with (root / "pyproject.toml").open("rb") as f:
+    release = tomllib.load(f)["project"]["version"]
 
 # -- General configuration ---------------------------------------------------
 
@@ -78,7 +82,7 @@ html_theme_options = {
     "prev_next_buttons_location": "bottom",
 }
 
-html_static_path = ["_static"]
+html_copy_source = False
 html_title = f"{project} v{release}"
 html_short_title = project
 
@@ -105,3 +109,25 @@ myst_enable_extensions = [
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
 }
+
+
+def _remove_theme_fonts(app, exception):
+    """Keep theme font files and their CSS declarations out of the HTML bundle."""
+    if exception is not None or app.builder.format != "html":
+        return
+
+    static_dir = Path(app.outdir) / "_static"
+    css_dir = static_dir / "css"
+    for stylesheet in css_dir.glob("*.css"):
+        css = stylesheet.read_text(encoding="utf-8")
+        system_font_css = re.sub(r"@font-face\s*\{[^}]*\}", "", css)
+        if system_font_css != css:
+            stylesheet.write_text(system_font_css, encoding="utf-8")
+
+    for font_dir in (css_dir / "fonts", static_dir / "fonts"):
+        if font_dir.is_dir():
+            shutil.rmtree(font_dir)
+
+
+def setup(app):
+    app.connect("build-finished", _remove_theme_fonts)

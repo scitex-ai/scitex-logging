@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # Timestamp: "2025-10-11 00:17:43 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/logging/_formatters.py
 # ----------------------------------------
 from __future__ import annotations
 
