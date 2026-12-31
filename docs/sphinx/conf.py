@@ -1,5 +1,7 @@
 """Sphinx configuration for scitex-logging documentation."""
 
+import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -107,3 +109,25 @@ myst_enable_extensions = [
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
 }
+
+
+def _remove_theme_fonts(app, exception):
+    """Keep theme font files and their CSS declarations out of the HTML bundle."""
+    if exception is not None or app.builder.format != "html":
+        return
+
+    static_dir = Path(app.outdir) / "_static"
+    css_dir = static_dir / "css"
+    for stylesheet in css_dir.glob("*.css"):
+        css = stylesheet.read_text(encoding="utf-8")
+        system_font_css = re.sub(r"@font-face\s*\{[^}]*\}", "", css)
+        if system_font_css != css:
+            stylesheet.write_text(system_font_css, encoding="utf-8")
+
+    for font_dir in (css_dir / "fonts", static_dir / "fonts"):
+        if font_dir.is_dir():
+            shutil.rmtree(font_dir)
+
+
+def setup(app):
+    app.connect("build-finished", _remove_theme_fonts)
