@@ -29,14 +29,20 @@ configure(level="INFO", enable_file=True)   # also writes to ~/.scitex/logging/r
 
 `configure()` is idempotent — call it from your `main()` entry point.
 
-## Log to a file
+## Copy terminal output to files
 
 ```python
-from scitex_logging import Tee
+import sys
 
-with Tee("run.log"):
-    print("captured into run.log too")   # tees stdout
+from scitex_logging import tee
+
+sys.stdout, sys.stderr = tee(sys, sdir="run-output", verbose=False)
+sys.stdout.write("starting analysis\n")
+sys.stderr.write("checking input\n")
 ```
+
+The messages still appear in the terminal. Copies go to
+`run-output/logs/stdout.log` and `run-output/logs/stderr.log`.
 
 ## Raise a typed SciTeX error
 

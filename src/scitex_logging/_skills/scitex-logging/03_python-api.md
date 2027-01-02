@@ -78,8 +78,8 @@ with distinct color/format). Set the default with
 
 | Symbol | Purpose |
 |---|---|
-| `Tee(path)` | Context manager that tees stdout into a file |
-| `tee(path)` | Function form |
+| `Tee(stream, log_path, verbose=True)` | Wrap a text stream and copy its writes to a file. Call `close()` to close the copy. |
+| `tee(sys, sdir=None, verbose=True)` | Return wrapped stdout and stderr. Assign them to `sys.stdout, sys.stderr` to copy output to separate log files. |
 | `log_to_file(path)` | Re-route the root logger to `path` for the with-block |
 
 ## Warnings (`warnings`-style API)
