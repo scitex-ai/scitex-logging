@@ -6,7 +6,7 @@
   </a>
 </p>
 
-<p align="center"><b>Logging utilities for SciTeX — SUCCESS/FAIL log levels, typed exception hierarchy, Tee context-manager.</b></p>
+<p align="center"><b>Logging utilities for SciTeX — SUCCESS/FAIL log levels, typed exception hierarchy, stdout/stderr file capture.</b></p>
 
 <p align="center">
   <a href="https://scitex-logging.readthedocs.io/">Full Documentation</a> · <code>uv pip install scitex-logging[all]</code>
@@ -29,7 +29,7 @@
 |---|---------|----------|
 | 1 | **stdlib `logging` has only 5 levels** -- experiment scripts want a distinct SUCCESS and FAIL signal that stands out in `grep` | **SUCCESS + FAIL levels added** -- color-coded, level-aware handlers; drop-in compatible with `getLogger(__name__)` |
 | 2 | **`raise ValueError("shape mismatch")` loses context** -- every package rolls its own exception hierarchy | **30+ typed exceptions** -- `SciTeXError` root + `ShapeError`, `DTypeError`, `ConfigKeyError`, `PDFDownloadError`, ...; `isinstance(e, DataError)` catches the whole class |
-| 3 | **Tee stdout-to-file is a recipe** -- every script implements it differently | **`Tee("run.log")` context-manager** -- one import, no boilerplate |
+| 3 | **Tee stdout-to-file is a recipe** -- every script implements it differently | **`tee(sys, sdir="run-output")`** -- copies stdout and stderr to separate files |
 
 ## Installation
 
@@ -107,7 +107,7 @@ for filtering, caller-owned streams, and configuration ownership.
 scitex_logging/
 ├── _config.py            ← `configure()` entry point + level registration
 ├── _levels.py            ← SUCCESS / FAIL custom log levels
-├── _Tee.py               ← stdout/stderr Tee context-manager
+├── _Tee.py               ← stdout/stderr stdout/stderr file capture
 ├── _errors.py            ← 30+ typed `SciTeXError` subclasses
 ├── _warnings.py          ← `warn_deprecated`, `warn_performance`
 └── llm/                  ← Claude / LLM session-log parsers
@@ -117,26 +117,29 @@ scitex_logging/
 
 ```mermaid
 flowchart LR
-    A[script.py] -->|getLogger| B[scitex_logging]
-    B --> C{level}
-    C -->|SUCCESS| D[green log + Tee → run.log]
-    C -->|FAIL| E[red log + Tee → run.log]
-    C -->|ERROR| F[typed SciTeXError raised]
+    A[analysis script] -->|success| B[SUCC record]
+    A -->|fail| C[FAIL record]
+    A -->|error| D[ERRO record]
+    B --> E[run.log]
+    C --> E
+    D --> E
 ```
 
 ```python
-import logging, scitex_logging as sxl
+import scitex_logging as sxl
 
-sxl.configure(level=sxl.INFO, enable_file=True)
-log = logging.getLogger(__name__)
+sxl.configure(level=sxl.INFO, log_file="run.log", enable_console=False)
+log = sxl.getLogger("analysis")
 
-log.success("model converged")    # green
-log.fail("validation failed")     # red, distinct from ERROR
+log.success("model converged")
+log.fail("validation failed")
+log.error("could not load input")
 ```
 
 ```
-2026-05-07 12:00:00 SUCCESS  model converged
-2026-05-07 12:00:01 FAIL     validation failed
+2026-05-07 12:00:00 - analysis - SUCC - model converged
+2026-05-07 12:00:00 - analysis - FAIL - validation failed
+2026-05-07 12:00:00 - analysis - ERRO - could not load input
 ```
 
 ## Part of SciTeX
