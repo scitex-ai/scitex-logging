@@ -6,7 +6,7 @@
   </a>
 </p>
 
-<p align="center"><b>Logging utilities for SciTeX — SUCCESS/FAIL log levels, typed exception hierarchy, Tee context-manager.</b></p>
+<p align="center"><b>Logging utilities for SciTeX — SUCCESS/FAIL log levels, typed exception hierarchy, stdout/stderr file capture.</b></p>
 
 <p align="center">
   <a href="https://scitex-logging.readthedocs.io/">Full Documentation</a> · <code>uv pip install scitex-logging[all]</code>
@@ -29,7 +29,7 @@
 |---|---------|----------|
 | 1 | **stdlib `logging` has only 5 levels** -- experiment scripts want a distinct SUCCESS and FAIL signal that stands out in `grep` | **SUCCESS + FAIL levels added** -- color-coded, level-aware handlers; drop-in compatible with `getLogger(__name__)` |
 | 2 | **`raise ValueError("shape mismatch")` loses context** -- every package rolls its own exception hierarchy | **30+ typed exceptions** -- `SciTeXError` root + `ShapeError`, `DTypeError`, `ConfigKeyError`, `PDFDownloadError`, ...; `isinstance(e, DataError)` catches the whole class |
-| 3 | **Tee stdout-to-file is a recipe** -- every script implements it differently | **`Tee("run.log")` context-manager** -- one import, no boilerplate |
+| 3 | **Tee stdout-to-file is a recipe** -- every script implements it differently | **`tee(sys, sdir="run-output")`** -- copies stdout and stderr to separate files |
 
 ## Installation
 
@@ -107,7 +107,7 @@ for filtering, caller-owned streams, and configuration ownership.
 scitex_logging/
 ├── _config.py            ← `configure()` entry point + level registration
 ├── _levels.py            ← SUCCESS / FAIL custom log levels
-├── _Tee.py               ← stdout/stderr Tee context-manager
+├── _Tee.py               ← stdout/stderr stdout/stderr file capture
 ├── _errors.py            ← 30+ typed `SciTeXError` subclasses
 ├── _warnings.py          ← `warn_deprecated`, `warn_performance`
 └── llm/                  ← Claude / LLM session-log parsers
