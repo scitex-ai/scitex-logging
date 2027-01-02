@@ -117,26 +117,29 @@ scitex_logging/
 
 ```mermaid
 flowchart LR
-    A[script.py] -->|getLogger| B[scitex_logging]
-    B --> C{level}
-    C -->|SUCCESS| D[green log + Tee → run.log]
-    C -->|FAIL| E[red log + Tee → run.log]
-    C -->|ERROR| F[typed SciTeXError raised]
+    A[analysis script] -->|success| B[SUCC record]
+    A -->|fail| C[FAIL record]
+    A -->|error| D[ERRO record]
+    B --> E[run.log]
+    C --> E
+    D --> E
 ```
 
 ```python
-import logging, scitex_logging as sxl
+import scitex_logging as sxl
 
-sxl.configure(level=sxl.INFO, enable_file=True)
-log = logging.getLogger(__name__)
+sxl.configure(level=sxl.INFO, log_file="run.log", enable_console=False)
+log = sxl.getLogger("analysis")
 
-log.success("model converged")    # green
-log.fail("validation failed")     # red, distinct from ERROR
+log.success("model converged")
+log.fail("validation failed")
+log.error("could not load input")
 ```
 
 ```
-2026-05-07 12:00:00 SUCCESS  model converged
-2026-05-07 12:00:01 FAIL     validation failed
+2026-05-07 12:00:00 - analysis - SUCC - model converged
+2026-05-07 12:00:00 - analysis - FAIL - validation failed
+2026-05-07 12:00:00 - analysis - ERRO - could not load input
 ```
 
 ## Part of SciTeX
