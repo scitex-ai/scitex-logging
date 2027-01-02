@@ -7,6 +7,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.2] - 2027-01-02
+
+- Fix the Tee example to show how to save terminal output to log files.
+
 ## [0.3.1] - 2027-01-01
 
 ### Fixed
